@@ -1,0 +1,40 @@
+= BusNameMarker
+
+include::partial$include.adoc[]
+:author: Arend Hagreis
+:email: ahagreis@netbeheernederland.nl
+include::partial$header.adoc[]
+
+== Introduction
+This document is part of the grid modelling approach and details the grid model data requirements for data supplied by Dutch transmission and distribution system operators and describes in detail the ** BusNameMarker **.
+
+Most of the terms in this document are used within the energy industry, particularly in standards like the xref::background.adoc#_common_information_model[IEC Common Information Model (CIM)].
+
+== Definition
+In the IEC Common Information Model (CIM) for energy systems (IEC 61970), a {tc57}/BusNameMarker.html[cim:BusNameMarker] is a class used to apply user-friendly standard names to topology buses (TopologicalNodes) during model exchanges and bus/branch case generation.
+
+== Key Details
+* Purpose: It allows power systems software to preserve or assign consistent, human-readable names to topological nodes across different topology processing runs, even when switch statuses vary.
+* Association: It is linked to one or more equipment Terminals that are normally connected to that bus name.
+* Anchor: It is a data anchor that serves as a bridge between the Equipment and Topology profiles where the Terminal-TopologicalNode relations acts as an alternative path from the TopologicalNode to the terminal and Equipment.
+* Naming vs. ID: While it preserves the bus/node name (BusNameMarker.name), the underlying technical identifier (mRID) of the topological node may still change.
+
+== Modelling choices
+Because CIM17 profiles (and also the NBNL Profiles) separate structural data from calculated states, the implementation is split across two profile files: The Equipment (EQ) and the Toplogy (TP) profiles.
+
+* The BusNameMarker object instance itself, its global identifier (mRID), and its canonical user-friendly .name property are instantiated and maintained inside the core Equipment (EQ) dataset. The direct link connecting a {tc57}/TopologicalNode.html[cim:TopologicalNode] to its corresponding {tc57}/BusNameMarker.html[cim:BusNameMarker] BusNameMarker is written into the Topology (TP) instance file.
+
+* BusNameMarker belongs formally to the EQ Profile, but because of the fact the naming (.name) of the BusNameMarker should be consistent the BusNameMarker is moved out of the NBNL EQ Profile and into the NBNL OR ObjectRegister profile as Masterdata.
+
+* TopologicalNode.BusNameMarker: During a topology execution, a TopologicalNode is assigned to a BusNameMarker based on the configuration of non-retained/closed {tc57}/Switch.html[cim:Switch-es] (for the current usecases in the normal state). This Relationship belongs to the TP Profile, this separation guarantees that even if breaker statuses change—altering which equipment terminals group together into a particular TopologicalNode—the underlying human-readable user names mapped via the BusNameMarker .name remain consistent across distinct topology calculations.
+
+== Additional Context
+The BusNameMarker is a key component in the NBNL grid model, particularly for representing aggregated {tc57}/EnergyConsumer.html[cim:EnergyConsumer] link:aggregated_load.adoc[loads] and their relationship to the feeding {tc57}/PowerTransformer.html[cim:PowerTransformer]. It allows for a clear mapping of physical substation layouts to their corresponding topological nodes, ensuring that the naming conventions remain consistent and understandable for both engineers and software systems.
+
+See the page link:building-busnamemarker.adoc[Building a Topology based on BusNameMarkers] for a more detailed explanation of the process of building a Topology with BusNameMarkers, including a snippet (how the JSON-LD looks like) based on an example and some extra background.
+
+
+
+
+
+

@@ -1,6 +1,11 @@
 = Building a Contingency
 
-Contigency is a part of the NBNL Equipment and NBNL Asset Profilegroup and this page defines how the contigency for equipment in a power network are modelled. This document explains the structure and how instances interact across datasets.
+include::partial$include.adoc[]
+:author: Arend Hagreis
+:email: ahagreis@netbeheernederland.nl
+include::partial$header.adoc[]
+
+The contingency is a part of the NBNL Equipment and NBNL Asset Profilegroup and this page defines how the congestion for equipment in a power network are modelled. This document explains the structure and how instances interact across datasets.
 
 == Contingency
 Basically a contingency is a situation in which a piece of equipment is not available for use. In recent years, we have also observed that it is not only situations where equipment is (temporarily) unavailable, for example due to maintenance or a malfunction, but also arises from the fact that the operational limit is reached. This creates semi-permanent bottlenecks where the related equipment reaches or has reached its limit. The most common solution is to carry out a grid expansion in which the capacity of the relevant equipment is increased and/or additional equipment is added. In the meantime, it is important that the grid operator has insight into the bottlenecks and their impact on the grid. Contingency is a way to provide this insight.

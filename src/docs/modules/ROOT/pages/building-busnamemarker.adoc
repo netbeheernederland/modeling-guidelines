@@ -1,0 +1,321 @@
+= Building a Topology based on BusNameMarkers
+
+include::partial$include.adoc[]
+:author: Arend Hagreis
+:email: ahagreis@netbeheernederland.nl
+include::partial$header.adoc[]
+
+== Introduction
+In the IEC Common Information Model (CIM) for energy systems (IEC 61970), a BusNameMarker is a class used to apply user-friendly standard names to topology buses (TopologicalNodes) during model exchanges and bus/branch case generation.
+
+Key Details
+
+* Purpose: It allows power systems software to preserve or assign consistent, human-readable names to topological nodes across for example different topology processing runs, even when switch statuses vary.
+* Association: It is linked to one or more Equipment Terminals (via Terminal-BusNameMarker relation) that are normally connected to that bus name.
+* Anchor: It is a data anchor that serves as a bridge between the Equipment and Topology profiles where the Terminal-TopologicalNode relations acts as an alternative path from the TopologicalNode to the terminal and Equipment.
+
+== Overview
+In the IEC Common Information Model the BusNameMarker acts as a data anchor bridging the grid functions based on static physical assets defined in the Equipment (EQ) profile and the calculated state variables generated in the Topology (TP) profile. Beside some CIM background en NBNL architecture diagrams, this document provides a practical example of how to use the BusNameMarker to link an aggregated EnergyConsumer load to its feeding PowerTransformerEnd.
+
+== CIM Architecture
+The diagram below illustrates how {tc57}/Switch.html[switching equipment] connects via {tc57}/Terminal.html[cim:Terminal-s] to affect topology resolution and {tc57}BusNameMarker[cim:BusNameMarker] allocation.
+
+An TopologyProcessor can build computed {tc57}/TopologicalNode.html[cim:TopologicalNode-s] which are not related to the number of {tc57}/ConductingEquipment.html[cim:ConductingEquipment-s] and their state (for example an open switch means that the switch will not be part of the TopologicalNode) but are related to the equipment terminals and their associated {tc57}/BusNameMarker.html[cim:BusNameMarker]. In most cases the TopologicalNode is not persistent and will change based on the state of the switching equipment. The BusNameMarker acts as a data anchor bridge so that the TopologicalNode has a relation to a persistent object.
+
+To understand BusNameMarker, it helps to see how it acts as the single semantic link bridging equipment terminals to computed topological nodes.
+Following the topology execution, the calculated mathematical TopologicalNode references the BusNameMarker to maintain user-friendly naming consistency.
+
+See also: bus-breaker and the bus-branch topological reductions.
+
+.busnamemarker-switching-diagram
+[plantuml, cim17-busnamemarker-switching-diagram, svg]
+----
+@startuml
+skinparam class {
+    BackgroundColor<<EQ>> #EBF5FB
+    BorderColor<<EQ>> #2E86C1
+    BackgroundColor<<TP>> #FEF9E7
+    BorderColor<<TP>> #D4AC0D
+}
+
+package "Equipment (EQ) Profile" {
+    abstract class ConductingEquipment <<EQ>> {
+        + mRID : String
+    }
+
+    abstract class Switch <<EQ>> {
+        + normalOpen : Boolean
+        + retained : Boolean
+    }
+
+    class Breaker <<EQ>> {
+        + inTransitTime : Seconds
+    }
+
+    class Disconnector <<EQ>> {
+    }
+
+    class Terminal <<EQ>> {
+        + mRID : String
+        + name : String
+    }
+
+    class BusNameMarker <<EQ>> {
+        + mRID : String
+        + name : String
+        + description : String
+        + priority : Integer
+    }
+
+    ' Inheritances
+    ConductingEquipment <|-- Switch
+    Switch <|-- Breaker
+    Switch <|-- Disconnector
+
+    ' Relationships
+    Terminal "0..*" --> "1" ConductingEquipment
+    Terminal "0..*" --> "0..1" BusNameMarker
+}
+
+package "Topology (TP) Profile" {
+    class TopologicalNode <<TP>> {
+        + mRID : String
+        + name : String
+    }
+
+    TopologicalNode "0..*" --> "0..1" BusNameMarker
+}
+
+note bottom of Switch
+  If a Switch is closed (or non-retained),
+  the topology processor merges the connected
+  Terminals into a single TopologicalNode.
+end note
+
+note top of BusNameMarker
+  Acts as the single semantic link
+  bridging Equipment asset terminals
+  to computed topological nodes.
+end note
+
+@enduml
+----
+
+== NBNL Architecture Diagram
+In the NBNL architecture the reduction and creation of the TopologicalNode is already solved, and we are looking for the current use-cases at the result of the topology execution.
+
+For example the BusNameMarker is used to link the physical {tc57}/EnergyConsumer.html[cim:EnergyConsumer] load to its calculated TopologicalNode, which is derived from the state of the {tc57}/PowerTransformer.html[cim:PowerTransformer] feeding it. The diagram below illustrates this relationship and how the BusNameMarker serves as a bridge between the Equipment and Topology profiles. It defines in this case the feeding area (https://begrippen.netbeheernederland.nl/id/8eytm[dutch:Voedingsgebied]) of the PowerTransformer.
+
+The class diagram below illustrates the relationships required to traverse from an EnergyConsumer load to its dynamic calculated TopologicalNode, and in this situation its feeding source, the PowerTransformer. Therefore, the Terminal-TopologicalNode which is an alternative path to the terminal is used instead of the BusNameMarker-Terminal path.
+
+Because of the fact the naming (.name) of the BusNameMarker should be consistent the BusNameMarker is moved out of the NBNL EQ Profile and into the NBNL ObjectRegister profile as Masterdata.
+
+.aggregation-diagram
+[plantuml, cim17-aggregation-diagram, svg]
+----
+@startuml
+skinparam class {
+    BackgroundColor<<EQ>> #EBF5FB
+    BorderColor<<EQ>> #2E86C1
+    BackgroundColor<<TP>> #FEF9E7
+    BorderColor<<TP>> #D4AC0D
+}
+
+package "ObjectRegister (OR) Profile" {
+
+    class BusNameMarker <<EQ>> {
+        + mRID : String
+        + name : String
+    }
+}
+
+package "Topology (TP) Profile Output" {
+    class TopologicalNode <<TP>> {
+        + mRID : String
+    }
+
+    TopologicalNode "0..*" --> "0..1" BusNameMarker
+}
+
+package "Equipment (EQ) Profile Assets" {
+    abstract class ConductingEquipment <<EQ>>
+
+    class EnergyConsumer <<EQ>> {
+        + p : ActivePower
+        + q : ReactivePower
+    }
+
+    class PowerTransformer <<EQ>> {
+        + vectorGroup : String
+    }
+
+    class Terminal <<EQ>> {
+        + mRID : String
+    }
+
+    ConductingEquipment <|-- EnergyConsumer
+    ConductingEquipment <|-- PowerTransformer
+
+    Terminal "0..*" --> "1" ConductingEquipment
+    Terminal "0..*" <-- "0..1" TopologicalNode
+}
+
+@enduml
+----
+
+== JSON-LD Instance Payload
+
+Below are operational substation examples alongside a snippet of what the resulting Json-LD looks like.
+
+=== 1. Equipment (EQ) Dataset
+This payload defines a PowerTransformer feeding a node structure, represented by an link:aggregated_load.adoc[Aggregated EnergyConsumer load]
+
+[source,json]
+----
+    {
+      "@id": "urn:uuid:1568ef33-71c2-4294-9547-d4074a40d04a",
+      "@type": "cim:PowerTransformerEnd",
+      "cim:IdentifiedObject.mRID": "1568ef33-71c2-4294-9547-d4074a40d04a",
+      "cim:IdentifiedObject.name": "PTE2",
+      "cim:PowerTransformerEnd.PowerTransformer": {
+        "@id": "urn:uuid:310d6631-3021-4a1a-b15e-feea4c695ae9"
+      },
+      "cim:TransformerEnd.endNumber": 2,
+      "cim:TransformerEnd.Terminal": {
+        "@id": "urn:uuid:b5e07ab7-8132-485d-bc5a-db259e8b5fbe"
+      }
+    },
+    {
+      "@id": "urn:uuid:b5e07ab7-8132-485d-bc5a-db259e8b5fbe",
+      "@type": "cim:Terminal",
+      "cim:IdentifiedObject.mRID": "b5e07ab7-8132-485d-bc5a-db259e8b5fbe",
+      "cim:Terminal.ConnectivityNode": {
+        "@id": "urn:uuid:7da5d089-38ff-4051-b5a8-93ee9a58b8b4"
+      },
+      "cim:Terminal.ConductingEquipment": {
+        "@id": "urn:uuid:310d6631-3021-4a1a-b15e-feea4c695ae9"
+      }
+    },
+    {
+      "@id": "urn:uuid:eea1e0da-b2fb-4208-9284-8bee6f546f92",
+      "@type": "cim:EnergyConsumer",
+      "cim:IdentifiedObject.mRID": "eea1e0da-b2fb-4208-9284-8bee6f546f92",
+      "cim:Equipment.aggregate": true,
+      "cim:Equipment.EquipmentContainer": {
+        "@id": "urn:uuid:ec42c648-fd67-47ac-86c5-c5771ff82dfe"
+      }
+    },
+    {
+      "@id": "urn:uuid:5dde4174-b8c7-45f9-adea-1c22f825cf3f",
+      "@type": "cim:Terminal",
+      "cim:IdentifiedObject.mRID": "5dde4174-b8c7-45f9-adea-1c22f825cf3f",
+      "cim:Terminal.ConductingEquipment": {
+        "@id": "urn:uuid:eea1e0da-b2fb-4208-9284-8bee6f546f92"
+      }
+    }
+----
+
+=== 2. Object Register (OR) dataset
+
+The "EC-PTE" BusNameMarker that unifies the PowerTransformer and the EnergyConsumer.
+
+[source,json]
+----
+    {
+      "@id": "urn:uuid:cde68de9-b722-4da5-a6cf-5a72edfa9d09",
+      "@type": "cim:BusNameMarker",
+      "cim:IdentifiedObject.mRID": "cde68de9-b722-4da5-a6cf-5a72edfa9d09",
+      "cim:IdentifiedObject.name": "EC-PTE"
+    }
+----
+
+
+Short list of common BusNameMarkers
+[%autowidth]
+|===
+|Marker Name |mRID |Description
+
+|EC-PTE
+|cde68de9-b722-4da5-a6cf-5a72edfa9d09
+|One or more EnergyConsumers (link:aggregated_load.adoc[enumerated or aggregated]) related to the feeding area of a PowerTransformer
+
+|PTE-PTE
+|0d66e108-3699-47a0-a331-2f4c5aada823
+|Bridge between to hierarchical PowerTransformerEnds, for example a 150/50kV transformer feeding a 50/10kV transformer
+
+|CP-PTE
+|a6df215c-1115-4248-84f2-d2e38b065833
+|One or more (aggregated) EnergyConsumers related to the feeding area of a PowerTransformer, but limited to ChargePoints (Cluster of ChargePoints)
+
+|EC-ACL
+|to be defined
+|One or more (aggregated) EnergyConsumers related to the feeding area of a ACLineSegment
+
+|BP-PTE
+|to be defined
+|Bridge between the Boundarypoint and a PowerTransformerEnd, for example a Tennet BoundaryPoint and a 380/150kV transformer
+
+|===
+
+see the object-register for the complete list of the different variants of the BusNameMarker class.
+
+=== 3. Topology (TP) Dataset
+The topology resolution assigns the computed evaluation point (TopologicalNode) to the BusNameMarker.
+
+[source,json]
+----
+    {
+      "@id": "urn:uuid:bc66bf96-cb53-49d2-b15c-d0015445ba83",
+      "@type": "cim:TopologicalNode",
+      "cim:TopologicalNode.BusNameMarker": {
+        "@id": "urn:uuid:cde68de9-b722-4da5-a6cf-5a72edfa9d09"
+      },
+      "cim:TopologicalNode.Terminal": [
+        "urn:uuid:b5e07ab7-8132-485d-bc5a-db259e8b5fbe",
+        "urn:uuid:5dde4174-b8c7-45f9-adea-1c22f825cf3f"
+      ],
+      "cim:IdentifiedObject.mRID": "bc66bf96-cb53-49d2-b15c-d0015445ba83"
+    },
+----
+The computed topology handles the reduction of the connectivity based on topological nodes, allowing for example energy consumers to be directly related to a PowerTransformer.
+
+In this case there are two terminals connected to the TopologicalNode, one from the PowerTransformerEnd and one from the aggregated EnergyConsumer. But when there is a N-1 setup (GridSafety) or when the cluster of EnergyConsumers are enumerated (not aggregated), the number of terminals can be more than two.
+
+== Examples of BusNameMarkers
+A complete overview of all bus name markers and how they can be used. The examples are broken down in further detail below.
+
+.Defined BusNameMarkers in the ObjectRegister
+image::partial$diagrams/busnamemarker-complete.drawio.svg[]
+
+=== 1. PowerTransformer, EnergyConsumers and BoundaryPoint BusNameMarker (DSO)
+.BusNameMarker PTE-PTE, EC-PTE and EC-BP
+image::partial$diagrams/busnamemarker-dso.drawio.svg[]
+- *EC-PTE:* (Cluster of aggregated loads) An EnergyConsumer related to direct above or hierarchically higher feeding PowerTransformer.
+- *EC-BP:* (Cluster of aggregated loads) An EnergyConsumer related to a BoundaryPoint (Tennet) (use-case capaciteitskaart).
+- *PTE-PTE:* Bridge between to hierarchical PowerTransformer(Ends).
+
+see also the pages with link:aggregated_load.adoc[Aggregated Load] and link:energyconsumer.adoc[EnergyConsumers] for a detailed description of the aggregated {tc57}/EnergyConsumer.html[cim:EnergyConsumer] class.
+
+=== 2. EnergyConsumer (ChargePoint) enumerated BusNameMarker
+.BusNameMarker EC-PTE and CP-PTE
+image::partial$diagrams/busnamemarker-ec.drawio.svg[]
+- *CP-PTE:* Cluster of enumerated EnergyConsumers (chargepoints) related to a feeding PowerTransformer (usecase NetBewustladen)
+- *EC-PTE:* Cluster of enumerated EnergyConsumers related to a feeding MV-LV PowerTransformer (usecase Buurtnet)
+
+see also the page with link:energyconsumer.adoc[EnergyConsumers]
+
+=== 3. ACLineSegment BusNameMarker
+.BusNameMarker ACL-PTE, EC-ACL and CP-ACL
+image::partial$diagrams/busnamemarker-acl.drawio.svg[]
+- *ACL-PTE:* ACLineSegment related to a feeding PowerTransformer
+- *EC-ACL:* Cluster of enumerated EnergyConsumers related to a feeding ACLineSegment
+- *CP-ACL:* Cluster of enumerated EnergyConsumers (chargepoints) related to a feeding ACLineSegment
+
+_Remark: in near future it is possible that the ACLineSegment will be replaced with the {tc57}/Feeder.html[cim:Feeder] class for defining the feeding area of EnergyConsumers (The Feeder is representing the combination of lines (with their ACLineSegments) and defining the route between the feeding station and the fed substations)._
+
+=== 4. BoundaryPoint BusNameMarker (TSO)
+.BusNameMarker BP-PTE
+image::partial$diagrams/busnamemarker-bp.drawio.svg[]
+- *BP-PTE:* BoundaryPoint (TSO-DSO) related to direct above feeding PowerTransformers. For reasons of grid safety, these are, in most cases, multiple transformers (use-case capaciteitskaart).
+
+The combination of the BoundaryPoint and the PowerTransformer (BP-PTE) is used to define the feeding area of the TSO, combined with the data form the DSO with the EnergyConsumers and the BoundaryPoint (see example 1: EC-BP) makes it possible to relate the aggregated EnergyConsumers (based for example on postalcode area) to TSO feeding area.

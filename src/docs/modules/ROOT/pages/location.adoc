@@ -1,5 +1,10 @@
 = Location
 
+include::partial$include.adoc[]
+:author: Ritger Teunissen
+:email: rteunissen@netbeheernederland.nl
+include::partial$header.adoc[]
+
 Location provides the link between network elements and the geographic or
 administrative areas they serve. This allows the model to connect electrical
 topology with zones of demand, supporting planning and analysis across

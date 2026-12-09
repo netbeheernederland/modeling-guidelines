@@ -1,5 +1,10 @@
 = Building the Operational Limit
 
+include::partial$include.adoc[]
+:author: Arend Hagreis
+:email: ahagreis@netbeheernederland.nl
+include::partial$header.adoc[]
+
 == Introduction
 The Operational Limit is part of the NBNL Equipment Profilegroup and this page defines how the operational limits for equipment in a power network are modelled, i.e. the limits associated with the equipment (e.g., transformers, lines, etc.). This document explains the structure and how instances interact across datasets.
 

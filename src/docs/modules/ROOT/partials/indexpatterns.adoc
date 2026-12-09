@@ -8,4 +8,3 @@
 ** xref::metadata.adoc[]
 ** xref::operationallimit.adoc[]
 ** xref::topology.adoc[]
-

@@ -1,5 +1,10 @@
 = Building the Data Sets
 
+include::partial$include.adoc[]
+:author: Ritger Teunissen
+:email: rteunissen@netbeheernederland.nl
+include::partial$header.adoc[]
+
 The Equipment data product defines how devices and equipment in a power network
 are modelled, i.e. the connectivity of the grid (node/breaker). This document
 explains the structure of the datasets and how instances interact across

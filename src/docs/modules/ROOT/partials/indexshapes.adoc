@@ -4,6 +4,7 @@
 ** Asset
 ** Equipment
 *** xref::basevoltage.adoc[]
+*** xref::busnamemarker.adoc[]
 *** xref::busbarsection.adoc[]
 *** xref::busbarconfiguration.adoc[]
 *** xref::energyconsumer.adoc[]

@@ -7,4 +7,61 @@ include::partial$header.adoc[]
 == Introduction
 This document is part of the grid modelling approach and details the grid model data requirements for data supplied by Dutch transmission and distribution system operators.
 
+{tc57}/EnergyConsumer.html[cim:EnergyConsumer] entities represent {tc57}/NonConformLoad.html[cim:NonConformLoad] and {tc57}/ConformLoad.html[cim:ConformLoad] objects, typically modelled at the granularity of a Point of Delivery ({tc57}/UsagePoint.html[cim:UsagePoint]) and uniquely identified by an EAN code.
+
+While these loads primarily draw active/reactive power from the grid, they are also capable of power injection (feed-in), predominantly via distributed energy resources (DER) such as solar PV, wind turbines, and battery energy storage systems (BESS). However, unlike conventional synchronous generation units, they do not provide rotational inertia to support 50 Hz grid frequency stability.
+
+Within the Netbeheer Nederland (NBNL) profile specifications, EnergyConsumer instances can be modelled using three distinct representation patterns:
+
+1. Individual representation: Modelled as a single, discrete connection or Point of Delivery (UsagePoint).
+2. Enumerated grouping: Modelled as a cluster based on an explicit enumeration of individual EnergyConsumer instances located downstream of a specific grid node.
+3. Aggregated representation: Modelled as a single consolidated EnergyConsumer object representing an aggregated load group, explicitly flagged via the attribute aggregated=true.
+
+
+== Individual representation
+A single EnergyConsumer instance is modelled as a Point of Delivery (UsagePoint) with its unique EAN code and location, representing a discrete connection to the grid. This representation is suitable for scenarios where detailed load information is available (like historical or forecast). Per use-case the choice can be made to share the individual load characteristics when required for analysis or up to a certain level of aggregation/anonymization when required.
+
+The discrete EnergyConsumer instance is based on the connectivity as part of the NBNL Equipment Profile, where the EnergyConsumer is related to its {tc57}/ConnectivityNode.html[cim:ConnectivityNode] and the other {tc57}/ConductingEquipment.html[cim:ConductingEquipment] instances instead of using a topology.
+
+== Enumerated grouping
+Modelled as a cluster based on an explicit enumeration of individual EnergyConsumer instances located downstream of a specific grid node including their unique EAN codes and locations.
+
+The EnergyConsumer instance can be linked to a specific TopologicalNode via a {tc57}/BusNameMarker.html[cim:BusNameMarker], which serves as a bridge between the EnergyConsumers and for example the {tc57}/PowerTransformer.html[cim:PowerTransformer] (Equipment profile) and the {tc57}/TopologicalNode.html[cim:TopologicalNode]. This linkage ensures that the load is accurately represented in the grid model, allowing for precise analysis of power flow, voltage levels, and other electrical parameters.
+
+BusNameMarker, which serves as a bridge between the EnergyConsumers and for example the {tc57}/PowerTransformer.html[cim:PowerTransformer] (Equipment profile) and the {tc57}/TopologicalNode.html[cim:TopologicalNode]. This linkage ensures that the load is accurately represented in the grid model, allowing for precise analysis of power flow, voltage levels, and other electrical parameters.
+
+The clustering (enumeration) makes it possible to create specific cross-sections, such as which usagepoints are public charging points (dutch:laadpalen) while keeping the detailed data of the individual EnergyConsumer instances. This is particularly useful for analyzing the impact of specific load types on the grid, for planning and operational decision-making.
+
+== Aggregated representation:
+Clustering based on a single EnergyConsumer (aggregated=true) instance is used to define specific cross-sections, such as linking one or more postal code areas.
+
+In this context, the EnergyConsumer represents an aggregation of the active loads within that designated geographical or electrical area. This clustering method is primarily applied in conjunction with TopologicalNode objects to provide insight into grid constraints (congestion points) across different feeding areas (https://begrippen.netbeheernederland.nl/id/8eytm[dutch:Voedingsgebied]).
+
+The resulting cluster effectively represents all Points of Delivery (UsagePoint instances) located downstream of a specific contingency (see also link:building-busnamemarker.adoc#_1_powertransformer_energyconsumers_and_boundarypoint_busnamemarker_dso[Building a topology based on BusNameMarkers]) as a single entry.
+
+== Examples of aggregated and enumerated EnergyConsumers
+The diagram below illustrates how the BusNameMarker (link:building-busnamemarker.adoc#_2_object_register_or_dataset[EC-PTE, CP-PTE]) in combination with the TopologicalNode act as a bridge, linking the aggregated or enumerated EnergyConsumers to their feeding area.
+
+Left the aggregated EnergyConsumer (one instance) and right the single/enumerated EnergyConsumer, also represented as one instance. The enumerated is not limited to a single EnergyConsumer, but can be a list of EnergyConsumers, which are all linked to the same TopologicalNode via the BusNameMarker.
+
+.Aggregated and Enumerated EnergyConsumers
+image::partial$diagrams/ec-aggregated-enumerated.drawio.svg[]
+
+== Location
+* A {tc57}/Location.html[cim:Location] is unique defined, by a postalcode or by the combination of a postal code and a house number.
+
+* An aggregated EnergyConsumers can point to multiple locations, so an aggregated EnergyConsumer can be related to for example multiple postal6 locations.
+
+image::image-2026-12-09-18-35-09-797.png[]
+
+* A single (enumerated) EnergyConsumer can only point to a single location, so it can only be linked to a single postal-housenumber combination.
+
+image::image-2026-12-09-18-36-02-215.png[]
+
+== Additional Information
 See: xref:aggregated_load.adoc[(Aggregated) Load] for a detailed description of the {tc57}/EnergyConsumer.html[cim:EnergyConsumer] class.
+
+Additional explanation in Dutch:
+
+• Overdrachtspunt: In de energiesector vaak vertaald als point of delivery (PoD) of connection point (ook wel UsagePoint in CIM).
+• Massa (stabiele 50Hz generatie): In de elektrotechniek wordt dit vertaald met inertia of rotational mass.
