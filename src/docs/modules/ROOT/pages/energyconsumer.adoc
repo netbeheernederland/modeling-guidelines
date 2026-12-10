@@ -45,7 +45,7 @@ The diagram below illustrates how the BusNameMarker (link:building-busnamemarker
 Left the aggregated EnergyConsumer (one instance) and right the single/enumerated EnergyConsumer, also represented as one instance. The enumerated is not limited to a single EnergyConsumer, but can be a list of EnergyConsumers, which are all linked to the same TopologicalNode via the BusNameMarker.
 
 .Aggregated and Enumerated EnergyConsumers
-image::partial$diagrams/ec-aggregated-enumerated.drawio.svg[]
+image::image-2026-12-10-11-30-26-631.png[]
 
 == Location
 * A {tc57}/Location.html[cim:Location] is unique defined, by a postalcode or by the combination of a postal code and a house number.
