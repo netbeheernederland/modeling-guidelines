@@ -248,11 +248,11 @@ Short list of common BusNameMarkers
 |One or more (aggregated) EnergyConsumers related to the feeding area of a PowerTransformer, but limited to ChargePoints (Cluster of ChargePoints)
 
 |EC-ACL
-|to be defined
+|16376cba-70e8-49b0-b840-b3fa0d4ac434
 |One or more (aggregated) EnergyConsumers related to the feeding area of a ACLineSegment
 
 |BP-PTE
-|to be defined
+|648dc2f8-e15f-4b24-908f-4e023dcaf232
 |Bridge between the Boundarypoint and a PowerTransformerEnd, for example a Tennet BoundaryPoint and a 380/150kV transformer
 
 |===
@@ -285,11 +285,11 @@ In this case there are two terminals connected to the TopologicalNode, one from 
 A complete overview of all bus name markers and how they can be used. The examples are broken down in further detail below.
 
 .Defined BusNameMarkers in the ObjectRegister
-image::partial$diagrams/busnamemarker-complete.drawio.svg[]
+image::image-2026-12-10-11-17-38-932.png[]
 
 === 1. PowerTransformer, EnergyConsumers and BoundaryPoint BusNameMarker (DSO)
 .BusNameMarker PTE-PTE, EC-PTE and EC-BP
-image::partial$diagrams/busnamemarker-dso.drawio.svg[]
+image::image-2026-12-10-11-21-23-846.png[]
 - *EC-PTE:* (Cluster of aggregated loads) An EnergyConsumer related to direct above or hierarchically higher feeding PowerTransformer.
 - *EC-BP:* (Cluster of aggregated loads) An EnergyConsumer related to a BoundaryPoint (Tennet) (use-case capaciteitskaart).
 - *PTE-PTE:* Bridge between to hierarchical PowerTransformer(Ends).
@@ -298,7 +298,7 @@ see also the pages with link:aggregated_load.adoc[Aggregated Load] and link:ener
 
 === 2. EnergyConsumer (ChargePoint) enumerated BusNameMarker
 .BusNameMarker EC-PTE and CP-PTE
-image::partial$diagrams/busnamemarker-ec.drawio.svg[]
+image::image-2026-12-10-11-22-08-166.png[]
 - *CP-PTE:* Cluster of enumerated EnergyConsumers (chargepoints) related to a feeding PowerTransformer (usecase NetBewustladen)
 - *EC-PTE:* Cluster of enumerated EnergyConsumers related to a feeding MV-LV PowerTransformer (usecase Buurtnet)
 
@@ -306,7 +306,7 @@ see also the page with link:energyconsumer.adoc[EnergyConsumers]
 
 === 3. ACLineSegment BusNameMarker
 .BusNameMarker ACL-PTE, EC-ACL and CP-ACL
-image::partial$diagrams/busnamemarker-acl.drawio.svg[]
+image::image-2026-12-10-11-22-36-900.png[]
 - *ACL-PTE:* ACLineSegment related to a feeding PowerTransformer
 - *EC-ACL:* Cluster of enumerated EnergyConsumers related to a feeding ACLineSegment
 - *CP-ACL:* Cluster of enumerated EnergyConsumers (chargepoints) related to a feeding ACLineSegment
@@ -315,7 +315,7 @@ _Remark: in near future it is possible that the ACLineSegment will be replaced w
 
 === 4. BoundaryPoint BusNameMarker (TSO)
 .BusNameMarker BP-PTE
-image::partial$diagrams/busnamemarker-bp.drawio.svg[]
+image::image-2026-12-10-11-23-06-899.png[]
 - *BP-PTE:* BoundaryPoint (TSO-DSO) related to direct above feeding PowerTransformers. For reasons of grid safety, these are, in most cases, multiple transformers (use-case capaciteitskaart).
 
 The combination of the BoundaryPoint and the PowerTransformer (BP-PTE) is used to define the feeding area of the TSO, combined with the data form the DSO with the EnergyConsumers and the BoundaryPoint (see example 1: EC-BP) makes it possible to relate the aggregated EnergyConsumers (based for example on postalcode area) to TSO feeding area.
