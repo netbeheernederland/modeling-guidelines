@@ -35,7 +35,7 @@ include::partial$crs.d2.adoc[]
 
 In the https://modellen.netbeheernederland.nl/data-products/information-models/nbnl-profile-group.html[NBNL profilegroups] we are using the European Petroleum Survey Group (EPSG) codes for the coordinate reference system, as defined in URN under the Open Geospatial Consortium (OGC) namespace as: urn:ogc:def:crs:EPSG::XXXX, where XXXX is an EPSG code.
 
-To define the coordinate system as being WGS84 (latitude, longitude) using an EPSG OGC, this attribute would be urn:ogc:def:crs:EPSG::4.3.2.6
+To define the coordinate system as being WGS84 (latitude, longitude) using an EPSG OGC, this attribute would be urn:ogc:def:crs:EPSG::4326
 
 A dataset should limit this code to a set of allowed URNs agreed to by all sending and receiving parties.
 
@@ -45,7 +45,7 @@ For now the WGS84 / EPSG 4326 as URNs is allowed:
       "@id": "urn:uuid:8dabcb33-6555-4ad8-a7ba-f1fb162ae98c",
       "@type": "cim:CoordinateSystem",
       "cim:CoordinateSystem.crsUrn": {
-         "@id": "urn:ogc:def:crs:EPSG::4.3.2.6"
+         "@id": "urn:ogc:def:crs:EPSG::4326"
       },
       "cim:IdentifiedObject.mRID": "8dabcb33-6555-4ad8-a7ba-f1fb162ae98c",
       "cim:IdentifiedObject.name": "WGS84"

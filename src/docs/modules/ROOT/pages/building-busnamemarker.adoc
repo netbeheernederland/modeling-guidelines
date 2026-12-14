@@ -279,10 +279,17 @@ The topology resolution assigns the computed evaluation point (TopologicalNode) 
 ----
 The computed topology handles the reduction of the connectivity based on topological nodes, allowing for example energy consumers to be directly related to a PowerTransformer.
 
-In this case there are two terminals connected to the TopologicalNode, one from the PowerTransformerEnd and one from the aggregated EnergyConsumer. But when there is a N-1 setup (GridSafety) or when the cluster of EnergyConsumers are enumerated (not aggregated), the number of terminals can be more than two.
+**Remark: N-1 setup / Enumerated Energyconsumers**
+
+In this case there are two terminals connected to the TopologicalNode, one from the PowerTransformerEnd and one from the aggregated EnergyConsumer. But when there is an N-1 setup (GridSafety) and or when the cluster of EnergyConsumers are enumerated (not aggregated), the number of terminals can be more than two.
+
+In a cluster of enumerated EnergyConsumers fed by one or more PowerTransformerEnds (meshed grid for example) the topology node act as a bridge between the PowerTransformerEnds and the cluster of EnergyConsumers (the feeding area).
+The terminals of the EnergyConsumers and those of the relevant PowerTransformerEnds will point to the same TopologicalNode. All the TopologicalNodes supporting the same use-case will then use the BusNameMarker from the http://modellen.netbeheernederland.nl/object-register/[ObjectRegister (OR) Profile], for example EC-PTE. The processing of the ToplogicalNodes for certain use-cases can be done by filtering on the BusNameMarker name.
+
+See also the documentation regarding the link:energyconsumer.adoc[EnergyConsumers].
 
 == Examples of BusNameMarkers
-A complete overview of all bus name markers and how they can be used. The examples are broken down in further detail below.
+A complete overview of all bus name markers and how they can be used. The examples are broken down in further detail below. This is a simplified overview of the different BusNameMarkers and how they can be used in practice. GridSafety, n-1, etc is not explained in depth, but every TopologicalNode can be related to multiple PowerTransformerEnd Terminals. The same as with the Enumerated EnergyConsumers (marked with a N).
 
 .Defined BusNameMarkers in the ObjectRegister
 image::image-2026-12-10-11-17-38-932.png[]
