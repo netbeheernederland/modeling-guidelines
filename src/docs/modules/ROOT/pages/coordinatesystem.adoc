@@ -41,6 +41,9 @@ A dataset should limit this code to a set of allowed URNs agreed to by all sendi
 
 For now the WGS84 / EPSG 4326 as URNs is allowed:
 
+.CoordinateSystem example
+[source,json]
+----
     {
       "@id": "urn:uuid:8dabcb33-6555-4ad8-a7ba-f1fb162ae98c",
       "@type": "cim:CoordinateSystem",
@@ -50,5 +53,6 @@ For now the WGS84 / EPSG 4326 as URNs is allowed:
       "cim:IdentifiedObject.mRID": "8dabcb33-6555-4ad8-a7ba-f1fb162ae98c",
       "cim:IdentifiedObject.name": "WGS84"
     }
+----
 
 and is part of the  https://modellen.netbeheernederland.nl/object-register/[NBNL Object-Register] as the standard CoordinateSystem.

@@ -4,6 +4,7 @@
 ** xref::congestion.adoc[]
 ** xref::containment.adoc[]
 ** xref::location.adoc[]
+** xref::location-positionpoint-address.adoc[]
 ** xref::measurement.adoc[]
 ** xref::metadata.adoc[]
 ** xref::operationallimit.adoc[]

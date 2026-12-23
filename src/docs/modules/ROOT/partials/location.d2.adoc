@@ -1,0 +1,18 @@
+[d2,svg]
+----
+include::partial$diagrams/cim_legend.d2[]
+
+direction: down
+
+CoordinateSystem.class: enterprise
+Location.class: enterprise
+PositionPoint.class: enterprise
+StreetAddress.class: enterprise
+StreetDetail.class: enterprise
+
+Location -- CoordinateSystem
+Location -- PositionPoint
+Location -- StreetAddress
+streetaddress -- StreetDetail
+----
+
