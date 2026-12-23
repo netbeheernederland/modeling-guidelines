@@ -32,7 +32,7 @@ include::partial$location.d2.adoc[]
 
 In CIM, the cim:PositionPoint containing the X,Y and Z coordinates is related to the cim:Location object. The cim:CoordinateSystem) describes the used coordinate reference system (cim:crsURN) for the PositionPoint coordinates (see PositionPoint, area and line examples)
 
-* Point: interpret as Point, only one sequenceNumber.
+* Point: interpret as Point, *no* sequenceNumber.
 * Line: A line is just multiple points, without ending at the same starting point.
 * Area/polygon: An Area ends exactly at the first starting point.
  where the GroupNumber can be used to group multiple PositionPoints together, for example to represent a multi-linestring or multi-polygon. For now the Grouping is not part of the NBNL Profile.
@@ -55,7 +55,6 @@ NOTE: For the current use-cases the PostionPoint is always a *Point*, there is n
       "@id": "urn:uuid:33333333-3333-3333-3333-333333333333",
       "@type": "cim:PositionPoint",
       "cim:PositionPoint.Location": { "@id": "urn:uuid:22222222-2222-2222-2222-222222222222" },
-      "cim:PositionPoint.sequenceNumber": 1,
       "cim:PositionPoint.xPosition": "4.325",
       "cim:PositionPoint.yPosition": "52.082"
     }
@@ -107,7 +106,7 @@ To define a substation area (a closed polygon) in CIM, create a cim:Location lin
       "@id": "urn:uuid:44444444-0001-0001-0001-000000000001",
       "@type": "cim:PositionPoint",
       "cim:PositionPoint.Location": { "@id": "urn:uuid:33333333-3333-3333-3333-333333333333" },
-      "cim:PositionPoint.sequenceNumber": 1,
+      "cim:PositionPoint.sequenceNumber": 0,
       "cim:PositionPoint.xPosition": "4.320",
       "cim:PositionPoint.yPosition": "52.080"
     },
@@ -115,7 +114,7 @@ To define a substation area (a closed polygon) in CIM, create a cim:Location lin
       "@id": "urn:uuid:44444444-0001-0001-0001-000000000002",
       "@type": "cim:PositionPoint",
       "cim:PositionPoint.Location": { "@id": "urn:uuid:33333333-3333-3333-3333-333333333333" },
-      "cim:PositionPoint.sequenceNumber": 2,
+      "cim:PositionPoint.sequenceNumber": 1,
       "cim:PositionPoint.xPosition": "4.330",
       "cim:PositionPoint.yPosition": "52.080"
     },
@@ -123,7 +122,7 @@ To define a substation area (a closed polygon) in CIM, create a cim:Location lin
       "@id": "urn:uuid:44444444-0001-0001-0001-000000000003",
       "@type": "cim:PositionPoint",
       "cim:PositionPoint.Location": { "@id": "urn:uuid:33333333-3333-3333-3333-333333333333" },
-      "cim:PositionPoint.sequenceNumber": 3,
+      "cim:PositionPoint.sequenceNumber": 2,
       "cim:PositionPoint.xPosition": "4.330",
       "cim:PositionPoint.yPosition": "52.085"
     },
@@ -131,7 +130,7 @@ To define a substation area (a closed polygon) in CIM, create a cim:Location lin
       "@id": "urn:uuid:44444444-0001-0001-0001-000000000004",
       "@type": "cim:PositionPoint",
       "cim:PositionPoint.Location": { "@id": "urn:uuid:33333333-3333-3333-3333-333333333333" },
-      "cim:PositionPoint.sequenceNumber": 4,
+      "cim:PositionPoint.sequenceNumber": 3,
       "cim:PositionPoint.xPosition": "4.320",
       "cim:PositionPoint.yPosition": "52.085"
     },
@@ -139,7 +138,7 @@ To define a substation area (a closed polygon) in CIM, create a cim:Location lin
       "@id": "urn:uuid:44444444-0001-0001-0001-000000000005",
       "@type": "cim:PositionPoint",
       "cim:PositionPoint.Location": { "@id": "urn:uuid:33333333-3333-3333-3333-333333333333" },
-      "cim:PositionPoint.sequenceNumber": 5,
+      "cim:PositionPoint.sequenceNumber": 4,
       "cim:PositionPoint.xPosition": "4.320",
       "cim:PositionPoint.yPosition": "52.080"
     }
@@ -165,7 +164,7 @@ To represent a line (such as a cable or overhead line segment) in CIM, link a ci
 "@id": "urn:uuid:77777777-0001-0001-0001-000000000001",
 "@type": "cim:PositionPoint",
 "cim:PositionPoint.Location": {"@id": "urn:uuid:66666666-6666-6666-6666-666666666666"},
-"cim:PositionPoint.sequenceNumber": 1,
+"cim:PositionPoint.sequenceNumber": 0,
 "cim:PositionPoint.xPosition": "4.320",
 "cim:PositionPoint.yPosition": "52.085"
 },
@@ -173,7 +172,7 @@ To represent a line (such as a cable or overhead line segment) in CIM, link a ci
 "@id": "urn:uuid:77777777-0001-0001-0001-000000000002",
 "@type": "cim:PositionPoint",
 "cim:PositionPoint.Location": {"@id": "urn:uuid:66666666-6666-6666-6666-666666666666"},
-"cim:PositionPoint.sequenceNumber": 2,
+"cim:PositionPoint.sequenceNumber": 1,
 "cim:PositionPoint.xPosition": "4.330",
 "cim:PositionPoint.yPosition": "52.085"
 },
@@ -181,7 +180,7 @@ To represent a line (such as a cable or overhead line segment) in CIM, link a ci
 "@id": "urn:uuid:77777777-0001-0001-0001-000000000003",
 "@type": "cim:PositionPoint",
 "cim:PositionPoint.Location": {"@id": "urn:uuid:66666666-6666-666-666666666666"},
-"cim:PositionPoint.sequenceNumber": 3,
+"cim:PositionPoint.sequenceNumber": 2,
 "cim:PositionPoint.xPosition": "4.340",
 "cim:PositionPoint.yPosition": "52.080"
 }
